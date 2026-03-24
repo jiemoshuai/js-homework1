@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <script>
+        const add10 = (x) => x + 10;
+        const mul10 = (x) => x * 10;
+        const add100 = (x) => x + 100;
+
+        function compose(...fns) {
+    // 如果没有传入函数，则返回一个原样返回参数的函数
+            if (fns.length === 0) return (arg) => arg;
+    // 如果只传入一个函数，直接返回这个函数
+            if (fns.length === 1) return fns[0];
+  
+    // 使用 reduce 从右到左组合函数
+    // 初始值是传入的 value
+            return fns.reduce((prev, next) => {
+                return (value) => {
+                    return prev(next(value));
+                };
+            });
+        }
+
+    // 直接从右向左 reduce
+        const compose2 = (...fns) => {
+            return (start) => {
+                return fns.reduceRight((result, fn) => fn(result),start);
+            };
+        };
+
+        console.log(compose(add10, mul10, add100)(10)); 
+    // 执行顺序: add100(10) -> 110, mul10(110) -> 1100, add10(1100) -> 1110
+    // 输出: 1110
+
+        console.log(compose2(add10, mul10, add100)(10)); 
+    // 输出: 1110
+    </script>
+</body>
+</html>

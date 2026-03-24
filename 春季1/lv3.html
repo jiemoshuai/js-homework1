@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <script>
+        async function foo() {
+            console.log("start");
+            await bar();
+            console.log("end");
+            }
+        async function bar() {
+            console.log("bar");
+        }
+
+        console.log(1);
+
+        setTimeout(() => {
+             console.log("time");
+        });
+
+        foo();
+
+        new Promise((resolve) => {
+            console.log("p1");
+            resolve();
+        }).then(() => {
+            console.log("p2");
+        });
+
+        console.log(2);
+//同步代码执行；console.log(1)输出1;同时setTimeout将回调放入宏任务队列，调用foo()
+//进入foo函数：1.输出start   2.遇到await bar();await会阻塞后面的end，直到bar被解决
+//进入 bar 函数：1. console.log("bar")输出 bar  
+//2.bar 函数是 async，但没有 return 任何值，所以它返回一个 Promise.resolve(undefined)。await bar() 相当于等待这个 Promise 完成。
+//回到foo函数： await bar()执行结束，console.log("end")被包装成微任务，加入微任务队列，等待同步代码执行结束
+//继续进行同步代码：1.创建new promise ，输出p1；  2.调用resolve ，promise状态变为成功，其回调函数也放入微任务里；  3.输出2
+//执行微任务：1.先执行第一个，输出end；2.执行第二个，输出p2；
+//微任务执行完，开始处理宏任务，输出time
+    </script>
+</body>
+</html>

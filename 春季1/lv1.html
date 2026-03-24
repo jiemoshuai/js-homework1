@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <script>
+        // 防抖：停止输入后等待500ms才执行
+        function debounce(fn, delay) {
+            let timer;
+            return function(...args) {
+                clearTimeout(timer);
+                timer = setTimeout(() => fn(...args), delay);
+            };
+        }
+
+        // 节流：每500ms最多执行一次
+        function throttle(fn, interval) {
+            let lastTime = 0;
+            return function(...args) {
+                const now = Date.now();
+                if (now - lastTime >= interval) {
+                lastTime = now;
+                fn(...args);
+                }
+            };
+        }
+
+        // 测试代码
+        const input = document.createElement('input');
+        document.body.appendChild(input);
+
+        input.addEventListener('input', debounce((e) => {
+            console.log('防抖:', e.target.value);
+        }, 500));
+
+        input.addEventListener('input', throttle((e) => {
+            console.log('节流:', e.target.value);
+        }, 500));
+    </script>
+</body>
+</html>
